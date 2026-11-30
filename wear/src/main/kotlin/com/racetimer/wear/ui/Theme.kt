@@ -1,6 +1,9 @@
 package com.racetimer.wear.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.wear.compose.foundation.ExperimentalWearFoundationApi
+import androidx.wear.compose.foundation.LocalReduceMotion
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Colors
 import androidx.wear.compose.material.Typography
@@ -65,11 +68,19 @@ private val RaceTimerTypography = Typography(
     ),
 )
 
+/**
+ * The watch's theme, and the one place every watch screen is composed under — which is why it also
+ * carries [GuardedReduceMotion] (#318): a `ScalingLazyColumn` anywhere beneath it reads the system's
+ * reduce-motion setting through that guard instead of Wear Compose 1.3.0's unguarded read.
+ */
+@OptIn(ExperimentalWearFoundationApi::class)
 @Composable
 fun RaceTimerTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colors = RaceTimerColors,
-        typography = RaceTimerTypography,
-        content = content,
-    )
+    CompositionLocalProvider(LocalReduceMotion provides GuardedReduceMotion) {
+        MaterialTheme(
+            colors = RaceTimerColors,
+            typography = RaceTimerTypography,
+            content = content,
+        )
+    }
 }
